@@ -1,9 +1,9 @@
-import Tests.Review.DelegateCall
+import Tests.Reasoning.DelegateCall
 import Reasoning.ZeroValueMessage
 
 open Ethereum Ethereum.EVM Reasoning.Reach Reasoning.Theory
 
-namespace Tests.Review.DelegateCallComposition
+namespace Tests.Reasoning.DelegateCallComposition
 
 set_option maxRecDepth 10000
 
@@ -131,7 +131,7 @@ theorem sameSuccessor :
   have hc : cost₁ ≤ 14600 := by
     rw [← first]
     exact Nat.add_le_add_left (Nat.sub_le _ _) _
-  obtain ⟨_, _, _, _, _, _, _, _, active, _, _, _⟩ := Tests.Review.DelegateCall.observes step₁
+  obtain ⟨_, _, _, _, _, _, _, _, active, _, _, _⟩ := Tests.Reasoning.DelegateCall.observes step₁
   have bound₁ : CursorBound .cancun code env gas start next₁
       (firstArgs.outCursor startCursor secondStack r₁) 1 cost₁ := by
     simpa only [Nat.zero_add] using step₁.after
@@ -205,4 +205,4 @@ private def checkCalls : Bool := Id.run do
 
 #guard checkCalls
 
-end Tests.Review.DelegateCallComposition
+end Tests.Reasoning.DelegateCallComposition
