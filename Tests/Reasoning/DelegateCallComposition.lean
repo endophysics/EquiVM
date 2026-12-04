@@ -1,5 +1,4 @@
 import Tests.Reasoning.DelegateCall
-import Reasoning.ZeroValueMessage
 
 open Ethereum Ethereum.EVM Reasoning.Reach Reasoning.Theory
 
@@ -42,14 +41,14 @@ private def initialSubstate : Substate :=
   { (default : Substate) with
     logSeries := #[{ address := sourceAddr, topics := #[], data := ⟨#[0xa5]⟩ }] }
 
-private def firstArgs : DelegateCall := ⟨⟨12000⟩, ⟨0x55⟩, ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨32⟩⟩
+def firstArgs : DelegateCall := ⟨⟨12000⟩, ⟨0x55⟩, ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨32⟩⟩
 private def secondArgs : DelegateCall := ⟨⟨12000⟩, ⟨0x55⟩, ⟨0⟩, ⟨0⟩, ⟨32⟩, ⟨32⟩⟩
 private def secondStack : List UInt256 := secondArgs.stack []
 private def gas : Sat256 := .ofUInt256 ⟨40000⟩
 private def fillBytes : ByteArray := ⟨Array.replicate 32 0xee⟩
 private def initialMemory : ByteArray := fillBytes ++ fillBytes
 
-private def start : State :=
+def start : State :=
   { (default : State) with
     accountMap := world ⟨9⟩, σ₀ := original, executionEnv := env, substate := initialSubstate,
     machineState := { (default : MachineState) with
@@ -141,8 +140,7 @@ theorem sameSuccessor :
     (by change cost₁ + 2 + secondArgs.upfrontCost .cancun (stPop next₁ secondStack) ≤ 40000; omega)
   exact ⟨step₁, popped, rfl, step₂⟩
 
-/-- The pinned fork selects the installed code (not a precompile or an EIP-7702
-redirection) before using the explicit-code bridge. -/
+/-- The pinned fork selects the installed code, not a precompile or an EIP-7702 redirection. -/
 theorem selectsFixtureCode : toExecute .cancun start.accountMap firstArgs.targetAddress = .Code childCode := by
   rfl
 
@@ -151,19 +149,10 @@ private def childEntry : ExecutionEnv :=
     code := childCode, codeOwner := ownerAddr, source := sourceAddr, sender := originAddr,
     weiValue := ⟨7⟩, depth := 1, perm := true }
 
-/-- Consume the zero-transfer converse at the exact target selected at call 1.
-The concrete `Ξ` equality is independently executed by the guard below. -/
-theorem firstChild_of_raw_success {post : AccountMap} {left : UInt256} {accrued : Substate} {output : ByteArray}
-    (executed : Ξ .cancun start.accountMap start.σ₀ ⟨12000⟩
-        (callSubstate .cancun start.accountMap targetAddr start.substate) childEntry =
-      .ok (.success (post, left, accrued) output)) (nonempty : post.isEmpty = false) :
-    firstArgs.child .cancun start = (post, left, accrued, true, output) := by
-  have forwarded : UInt256.ofNat (firstArgs.childGas .cancun start) = ⟨12000⟩ := rfl
-  have input : start.machineState.memory.readWithPadding firstArgs.inOffset.toNat
-      firstArgs.inSize.toNat = .empty := byteArray_readWithPadding_zero _ _
-  unfold DelegateCall.child
-  rw [selectsFixtureCode, forwarded, input]
-  exact theta_zero_value_code_of_success executed nonempty
+/-- Raw execution of the first child, also used by the zero-value bridge regression. -/
+def rawFirstChild : Except ExecutionException (ExecutionResult (AccountMap × UInt256 × Substate)) :=
+  Ξ .cancun start.accountMap start.σ₀ ⟨12000⟩
+    (callSubstate .cancun start.accountMap targetAddr start.substate) childEntry
 
 -- Expectations are independent of UInt256 serialization, child environment,
 -- or output-copy helpers. A remains the storage owner, B is only a code target.
@@ -173,8 +162,7 @@ private def accrued : Substate :=
   { (callSubstate .cancun (world ⟨9⟩) targetAddr initialSubstate) with
     accessedStorageKeys := initialSubstate.accessedStorageKeys.insert (ownerAddr, ⟨0⟩) }
 
-#guard (match Ξ .cancun start.accountMap start.σ₀ ⟨12000⟩
-      (callSubstate .cancun start.accountMap targetAddr start.substate) childEntry with
+#guard (match rawFirstChild with
   | .ok (.success (post, left, after) output) =>
     !post.isEmpty && post == world ⟨10⟩ && left.toNat == 6942 && after == accrued && output == expectedOutput
   | _ => false)
