@@ -6,6 +6,7 @@ variable {fork : Ethereum.Fork}
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 set_option maxRecDepth 10000
 
 def flashGrowthCallName (second : Bool) : Ident := if second then "__c13" else "__c12"

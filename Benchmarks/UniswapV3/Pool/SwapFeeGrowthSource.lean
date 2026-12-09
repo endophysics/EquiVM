@@ -6,6 +6,7 @@ variable {fork : Ethereum.Fork}
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 set_option maxRecDepth 10000
 
 def swapFeeGrowthValue (s : SwapStateData) (d : SwapIterationData) : UInt256 :=

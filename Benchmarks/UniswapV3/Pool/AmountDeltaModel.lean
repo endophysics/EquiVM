@@ -3,6 +3,7 @@ import Benchmarks.UniswapV3.Pool.UnsafeDivRoundSource
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 
 structure AmountDeltaArgs where
   sqrtA : UInt256

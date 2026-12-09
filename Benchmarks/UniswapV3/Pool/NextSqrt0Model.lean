@@ -3,6 +3,7 @@ import Benchmarks.UniswapV3.Pool.WordShiftBits
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 
 def nextSqrt0Numerator (a : NextSqrtArgs) : UInt256 :=
   UInt256.shiftLeft a.liquidity (UInt256.ofNat 96)

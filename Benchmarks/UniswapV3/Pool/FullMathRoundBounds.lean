@@ -2,23 +2,7 @@ import Benchmarks.UniswapV3.Pool.FullMathRoundSource
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
-
-theorem fullMathRoundResult_toNat {a b d : UInt256} (hv : fullMathRoundValid a b d) :
-    (fullMathRoundResult a b d).toNat = fullMathProduct a b / d.toNat +
-      if 0 < fullMathProduct a b % d.toNat then 1 else 0 := by
-  classical
-  unfold fullMathRoundResult
-  split_ifs with hr
-  · have hbound := hv.2 hr
-    rw [fullMathResult_toNat hv.1] at hbound
-    rw [uadd_toNat, fullMathResult_toNat hv.1]
-    change (fullMathProduct a b / d.toNat + 1) % UInt256.size = _
-    apply Nat.mod_eq_of_lt
-    calc
-      fullMathProduct a b / d.toNat + 1 < (UInt256.size - 1) + 1 :=
-        Nat.add_lt_add_right hbound 1
-      _ = UInt256.size := Nat.sub_add_cancel (by decide)
-  · rw [fullMathResult_toNat hv.1, Nat.add_zero]
+open Reasoning.FullMath
 
 -- LIBRARY CANDIDATE: a nonzero remainder makes a bounded quotient strictly smaller.
 theorem natDiv_lt_of_mod_pos {n d bound : Nat} (hd : 0 < d)

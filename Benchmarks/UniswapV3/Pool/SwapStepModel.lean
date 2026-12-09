@@ -3,6 +3,7 @@ import Benchmarks.UniswapV3.Pool.NextPriceModel
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 
 structure SwapStepArgs where
   current : UInt256

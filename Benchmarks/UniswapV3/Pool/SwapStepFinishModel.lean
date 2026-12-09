@@ -2,6 +2,7 @@ import Benchmarks.UniswapV3.Pool.SwapStepAmountsSource
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 
 noncomputable def swapStepCap (a : SwapStepArgs) : Bool :=
   !swapStepExactIn a && decide ((swapStepAbsRemaining a).toNat < (swapStepAmount a false).toNat)

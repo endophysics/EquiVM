@@ -2,6 +2,7 @@ import Benchmarks.UniswapV3.Pool.SwapStepInitialModel
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 set_option maxRecDepth 1000
 
 theorem swapStepInitialGet (imms : Store) (a : SwapStepArgs) (input : Bool) :

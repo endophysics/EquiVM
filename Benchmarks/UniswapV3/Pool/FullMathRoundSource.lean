@@ -4,16 +4,9 @@ variable {fork : Ethereum.Fork}
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 set_option maxRecDepth 10000
 attribute [local instance] Classical.propDecidable
-
-def fullMathRoundValid (a b d : UInt256) : Prop :=
-  fullMathValid a b d ∧
-    (0 < fullMathProduct a b % d.toNat → (fullMathResult a b d).toNat < UInt256.size - 1)
-
-noncomputable def fullMathRoundResult (a b d : UInt256) : UInt256 :=
-  if 0 < fullMathProduct a b % d.toNat then fullMathResult a b d + ⟨1⟩
-  else fullMathResult a b d
 
 def fullMathRoundFunction : FunctionDecl := contract.functions[26]!
 

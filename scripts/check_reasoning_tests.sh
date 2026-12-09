@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export LC_ALL=C
+workspace=
+if [[ $# == 2 && $1 == --workspace ]]; then
+  workspace=$(cd "$2" && pwd)
+elif (( $# != 0 )); then
+  printf 'Usage: %s [--workspace DIR]\n' "$0" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 
 # Registrations live outside the source directory so a missing test is an error.
@@ -32,4 +39,5 @@ for registration in "${registrations[@]}"; do
 done
 
 printf 'Reasoning module: %s\n' "${targets[@]}"
-exec lake build "${targets[@]}"
+cd "${workspace:-$PWD}"
+exec "${LAKE:-lake}" build "${targets[@]}"

@@ -2,6 +2,7 @@ import Benchmarks.UniswapV3.Pool.AmountDeltaModel
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 set_option maxRecDepth 1000
 
 theorem amountDeltaSort (a : AmountDeltaArgs) (hfit : a.Fits) :

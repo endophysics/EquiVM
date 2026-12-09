@@ -5,6 +5,7 @@ variable {fork : Ethereum.Fork}
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 open Reasoning.Immutables Benchmarks.UniswapV3.Pool.Immutables
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 set_option maxRecDepth 10000
 
 theorem fullMathInternalX {σ : AccountMap} {ee : ExecutionEnv} {g : Sat256}

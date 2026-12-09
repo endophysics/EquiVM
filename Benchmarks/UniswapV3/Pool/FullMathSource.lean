@@ -1,36 +1,13 @@
 import Benchmarks.UniswapV3.Pool.SourceWordArithmetic
+import Reasoning.FullMath
 
 variable {fork : Ethereum.Fork}
 
 open Stele ABI Ethereum Ethereum.EVM Reasoning.Theory Reasoning.Reach
 namespace Benchmarks.UniswapV3.Pool
+open Reasoning.FullMath
 set_option maxRecDepth 10000
 attribute [local instance] Classical.propDecidable
-
-def fullMathProduct (a b : UInt256) : Nat := a.toNat * b.toNat
-
-def fullMathValid (a b denominator : UInt256) : Prop :=
-  fullMathProduct a b / UInt256.size < denominator.toNat
-
-def fullMathResult (a b denominator : UInt256) : UInt256 :=
-  UInt256.ofNat (fullMathProduct a b / denominator.toNat)
-
-theorem fullMath_denominator_pos {a b denominator : UInt256}
-    (h : fullMathValid a b denominator) : 0 < denominator.toNat := by
-  exact Nat.lt_of_le_of_lt (Nat.zero_le _) h
-
-theorem fullMath_quotient_lt {a b denominator : UInt256}
-    (h : fullMathValid a b denominator) :
-    fullMathProduct a b / denominator.toNat < UInt256.size := by
-  have hd := fullMath_denominator_pos h
-  have hp := (Nat.div_lt_iff_lt_mul (by decide : 0 < UInt256.size)).mp h
-  apply (Nat.div_lt_iff_lt_mul hd).mpr
-  simpa only [Nat.mul_comm] using hp
-
-theorem fullMathResult_toNat {a b denominator : UInt256}
-    (h : fullMathValid a b denominator) :
-    (fullMathResult a b denominator).toNat = fullMathProduct a b / denominator.toNat :=
-  UInt256.toNat_ofNat_of_lt (fullMath_quotient_lt h)
 
 def fullMathFunction : FunctionDecl := contract.functions[22]!
 
